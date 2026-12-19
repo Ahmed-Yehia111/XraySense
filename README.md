@@ -135,6 +135,21 @@ Special attention will be given to Recall and other clinically relevant evaluati
 - [ ] Model evaluation.
 - [ ] Results visualization and analysis.
 
+## 🌐 Local Demo
+
+The project includes a small browser interface in `web/index.html` and a PyTorch prediction server in `app.py`. The page lets you select one of the three saved models, upload an X-ray, and view the predicted class and model scores.
+
+From the project folder, install the app dependencies and start the server:
+
+```bash
+pip install -r requirements-app.txt
+python app.py
+```
+
+Then open http://127.0.0.1:5000. The server expects the three `.pth` weight files in `models/`.
+
+The HTML file contains its CSS and JavaScript. A Python server is still required because browsers cannot load these PyTorch `.pth` weights directly.
+
 ## ⚠️ Disclaimer
 
 PneumoVision is an educational and research project, not a medical diagnostic system.
