@@ -1,167 +1,109 @@
-# 🫁 PneumoVision
-### Pneumonia Classification Using Deep Learning
+# XraySense
 
-## 📌 Overview
+### Chest X-ray Pneumonia Classification
 
-**XraySense** is a Deep Learning project focused on classifying chest X-ray images into two categories: **NORMAL** and **PNEUMONIA**.
+XraySense is an educational deep-learning project that classifies chest X-ray images into two classes: **NORMAL** and **PNEUMONIA**. It includes a Google Colab exploration/training notebook, saved PyTorch model weights, and a local web demo for running predictions.
 
-The project aims to explore and develop image classification models using Computer Vision techniques to distinguish between normal chest X-ray images and those showing signs of pneumonia.
+> **Medical disclaimer:** This project is for educational and research use only. It is not a medical device and must not be used to diagnose, treat, or rule out disease. Always consult a qualified healthcare professional.
 
-This project is developed for educational and research purposes.
+## Project contents
 
-## 🎯 Project Objectives
+```text
+XraySense/
+├── app.py
+├── requirements-app.txt
+├── models/
+│   ├── best_cnn_weights.pth
+│   ├── densenet121_best_weights.pth
+│   └── efficientnet_b0_best_weights.pth
+├── notebooks/
+│   └── Exploration.ipynb
+├── test/                   # Small local demo images
+└── web/
+    └── index.html
+```
 
-- Explore and analyze a medical imaging dataset.
-- Perform Exploratory Data Analysis (EDA).
-- Apply image preprocessing and augmentation techniques.
-- Build and train Deep Learning models for image classification.
-- Evaluate model performance using appropriate classification metrics.
-- Investigate model performance and potential limitations.
+## Dataset
 
-## 📂 Dataset
+The notebook uses the [Chest X-Ray Images (Pneumonia) dataset](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) by Paul Mooney on Kaggle. The dataset contains JPEG chest X-rays labeled `NORMAL` or `PNEUMONIA`.
 
-**Dataset Name:** Chest X-Ray Images (Pneumonia)
+The notebook reports the following original split counts:
 
-**Source:** Paul Mooney – Kaggle
-
-**Dataset Link:**  
-https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
-
-### Dataset Information
-
-| Property | Description |
-|---|---|
-| Total Reported Images | 5,863 |
-| Usable Split Images | 5,856 |
-| Image Format | JPEG |
-| Number of Classes | 2 |
-| Task | Binary Image Classification |
-
-### Classes
-
-- `NORMAL`: Chest X-ray images of normal cases.
-- `PNEUMONIA`: Chest X-ray images of pneumonia cases.
-
-### Dataset Distribution
-
-| Dataset | NORMAL | PNEUMONIA | Total |
+| Original split | NORMAL | PNEUMONIA | Total |
 |---|---:|---:|---:|
 | Train | 1,341 | 3,875 | 5,216 |
 | Validation | 8 | 8 | 16 |
 | Test | 234 | 390 | 624 |
 | **Total** | **1,583** | **4,273** | **5,856** |
 
-> Note: The dataset reports 5,863 images, while the commonly documented split counts sum to 5,856 usable images.
+The notebook combines the original training and validation folders, then creates a stratified 90/10 train/validation split (`random_state=42`): 4,708 training images and 524 validation images. The original 624-image test split is kept separate for final evaluation. This dataset is imbalanced, particularly in the training data.
 
-## 🛠️ Technologies & Tools
+## Approach
 
-*To be updated based on the final implementation.*
+The notebook, [`notebooks/Exploration.ipynb`](notebooks/Exploration.ipynb), covers dataset inspection, preprocessing, augmentation, model training, and evaluation:
 
-- Python
-- NumPy
-- Pandas
-- Matplotlib
-- Seaborn
-- OpenCV
-- PyTorch / TensorFlow
-- Scikit-learn
-- Jupyter Notebook
+1. Loads images as grayscale and resizes them to 300 × 300 pixels.
+2. Scales pixel values to `[0, 1]`.
+3. Augments each training image with a randomly rotated (up to 8 degrees) and brightness/contrast-adjusted version. The original and augmented images are both used for training.
+4. Trains and evaluates three binary classifiers:
+   - **CNN** — a custom convolutional network trained from scratch.
+   - **DenseNet-121** — ImageNet-initialized torchvision model fine-tuned for the two classes.
+   - **EfficientNet-B0** — ImageNet-initialized torchvision model fine-tuned for the two classes.
+5. Selects checkpoints based on validation loss with early stopping, then reports classification metrics and ROC-AUC on the held-out test split.
 
-## 🔬 Project Workflow
+For DenseNet-121 and EfficientNet-B0, the grayscale image is repeated across three channels, resized to 224 × 224, and normalized with ImageNet mean and standard deviation.
 
-The project will follow these main stages:
+## Test results
 
-1. **Data Understanding:** Explore the dataset structure and image distribution.
-2. **Exploratory Data Analysis:** Analyze class distribution and visualize sample images.
-3. **Data Preprocessing:** Resize images, normalize pixel values, and prepare the data.
-4. **Data Augmentation:** Apply suitable transformations to improve model generalization.
-5. **Model Development:** Build and experiment with Deep Learning architectures.
-6. **Model Training:** Train models and monitor training and validation performance.
-7. **Model Evaluation:** Evaluate results using Accuracy, Precision, Recall, F1-Score, and Confusion Matrix.
-8. **Results & Analysis:** Compare experiments and analyze model limitations.
+The following are the recorded outputs in the notebook, evaluated on the same 624-image test split. Values are rounded as shown in the notebook.
 
-## 🗂️ Project Structure
+| Model | Accuracy | NORMAL precision | NORMAL recall | NORMAL F1 | PNEUMONIA precision | PNEUMONIA recall | PNEUMONIA F1 | Macro F1 | Weighted F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| CNN | 0.77 | 0.98 | 0.39 | 0.56 | 0.73 | 0.99 | 0.84 | 0.70 | 0.74 | 0.9173 |
+| DenseNet-121 | **0.83** | 0.99 | 0.55 | 0.71 | 0.79 | 1.00 | **0.88** | **0.79** | **0.82** | **0.9708** |
+| EfficientNet-B0 | 0.81 | 1.00 | 0.50 | 0.67 | 0.77 | 1.00 | 0.87 | 0.77 | 0.79 | 0.9131 |
 
-```text
-XraySense/
-│
-├── notebooks/
-│   └── exploration.ipynb
-│
-├── data/
-│   └── README.md
-│
-├── src/
-│   ├── preprocessing.py
-│   ├── dataset.py
-│   ├── model.py
-│   └── train.py
-│
-├── models/
-│   └── README.md
-│
-├── results/
-│   └── README.md
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+Confusion matrices use **rows = actual class** and **columns = predicted class**, ordered `NORMAL`, `PNEUMONIA`:
 
-*The project structure is preliminary and will be updated as development progresses.*
+| Model | Confusion matrix |
+|---|---|
+| CNN | `[[91, 143], [2, 388]]` |
+| DenseNet-121 | `[[129, 105], [1, 389]]` |
+| EfficientNet-B0 | `[[117, 117], [0, 390]]` |
 
-## 📊 Evaluation Metrics
+### Interpretation
 
-The models will be evaluated using:
+- DenseNet-121 has the highest test accuracy and ROC-AUC in the recorded results. It correctly identifies 389 of 390 pneumonia images, but classifies 105 of 234 normal images as pneumonia.
+- EfficientNet-B0 identifies all 390 pneumonia images in this test set, while producing 117 false positives among normal images.
+- The CNN misses 2 pneumonia images and produces 143 false positives among normal images.
+- The strong pneumonia recall comes with substantially lower recall for the NORMAL class. Accuracy alone therefore does not describe the models' behavior; review the per-class metrics and confusion matrices.
 
-- Accuracy
-- Precision
-- Recall (Sensitivity)
-- F1-Score
-- Confusion Matrix
-- ROC Curve and AUC
+These are results from one dataset split and one recorded notebook run, not an independent clinical evaluation. They should not be interpreted as evidence of clinical safety or generalization to other hospitals, populations, or imaging equipment. The test set is class-imbalanced, and no confidence intervals or external validation are reported.
 
-Special attention will be given to Recall and other clinically relevant evaluation metrics.
+## Run the local web demo
 
-## 🚧 Current Progress
-
-- [x] Dataset selection.
-- [x] Dataset exploration and initial information gathering.
-- [ ] Exploratory Data Analysis (EDA).
-- [ ] Image preprocessing.
-- [ ] Data augmentation.
-- [ ] Model development.
-- [ ] Model training and optimization.
-- [ ] Model evaluation.
-- [ ] Results visualization and analysis.
-
-## 🌐 Local Demo
-
-The project includes a small browser interface in `web/index.html` and a PyTorch prediction server in `app.py`. The page lets you select one of the three saved models, upload an X-ray, and view the predicted class and model scores.
-
-From the project folder, install the app dependencies and start the server:
+The local demo is a Flask app that serves [`web/index.html`](web/index.html) and loads the saved PyTorch weights when a model is selected. From the project root:
 
 ```bash
-pip install -r requirements-app.txt
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-app.txt
 python app.py
 ```
 
-Then open http://127.0.0.1:5000. The server expects the three `.pth` weight files in `models/`.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000), choose a model, upload an image, and view the predicted class and class scores. The three weight files must be present in `models/`.
 
-The HTML file contains its CSS and JavaScript. A Python server is still required because browsers cannot load these PyTorch `.pth` weights directly.
+## Notebook requirements
 
-## ⚠️ Disclaimer
+The notebook was developed for Google Colab and uses Google Drive and Kaggle Hub to access the dataset. Running it requires access to the dataset and the notebook's Python dependencies; training the models can require substantial compute and storage. The Flask app dependencies are listed separately in [`requirements-app.txt`](requirements-app.txt).
 
-PneumoVision is an educational and research project, not a medical diagnostic system.
+## Technologies
 
-Its predictions should not be used as a substitute for professional medical advice, diagnosis, or treatment.
+- Python, PyTorch, torchvision
+- OpenCV, NumPy, pandas, Pillow
+- scikit-learn, Matplotlib
+- Flask
 
-## 👨‍💻 Author
+## Author
 
-**Ahmed Yehia**
-
-- GitHub: [Ahmed-Yehia111](https://github.com/Ahmed-Yehia111)
-
----
-
-⭐ If you find this project interesting, feel free to explore the repository and follow its development.
+**Ahmed Yehia** — [GitHub](https://github.com/Ahmed-Yehia111)
